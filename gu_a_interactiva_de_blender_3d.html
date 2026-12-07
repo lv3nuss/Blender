@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aprende Blender 3D — Guía Interactiva</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            blender: {
+              orange: '#EA7600',
+              orangeLight: '#FF9A33',
+              blue: '#265787',
+              blueLight: '#3B7AB8',
+              dark: '#1D1F24',
+              panel: '#282B33',
+              surface: '#323640',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Estilos personalizados para teclas físicas (kbd) y detalles de interfaz */
+    .kbd-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.2rem 0.55rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #F8FAFC;
+      background: linear-gradient(180deg, #474C59 0%, #2F333D 100%);
+      border: 1px solid #5C6373;
+      border-bottom-width: 3px;
+      border-radius: 0.45rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+      user-select: none;
+    }
+
+    .kbd-key-light {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.2rem 0.55rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #1E293B;
+      background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 100%);
+      border: 1px solid #CBD5E1;
+      border-bottom-width: 3px;
+      border-radius: 0.45rem;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08);
+      user-select: none;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-section {
+      animation: fadeSlide 0.35s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-blender-orange selection:text-white">
+
+  <!-- Barra de Navegación Superior -->
+  <header class="sticky top-0 z-40 bg-blender-dark/95 backdrop-blur border-b border-slate-700/70 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <!-- Logotipo didáctico estilo Blender -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blender-orange to-amber-600 flex items-center justify-center shadow-md shadow-orange-950/40">
+          <!-- Icono SVG inspirado en Blender -->
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="13" cy="13" r="5" />
+            <circle cx="13" cy="13" r="2" fill="currentColor" />
+            <path d="M9 10L4 6M11 8L8 3M8 14L3 16" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight flex items-center gap-1.5">
+            Blender <span class="text-blender-orange">3D</span>
+          </span>
+          <p class="text-xs text-slate-400">Ruta de Aprendizaje Interactivo</p>
+        </div>
+      </div>
+
+      <!-- Navegación por Pasos (Anticipación -> Desarrollo -> Cierre) -->
+      <nav aria-label="Etapas de aprendizaje" class="flex items-center bg-blender-panel p-1 rounded-xl border border-slate-700 w-full sm:w-auto justify-between sm:justify-center gap-1">
+        <button id="nav-anticipacion" onclick="switchSection('anticipacion')" class="nav-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-blender-orange text-white shadow">
+          <span class="w-5 h-5 rounded-full bg-white/20 text-[11px] flex items-center justify-center font-bold">1</span>
+          <span>Anticipación</span>
+        </button>
+        <button id="nav-desarrollo" onclick="switchSection('desarrollo')" class="nav-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white hover:bg-blender-surface">
+          <span class="w-5 h-5 rounded-full bg-slate-700 text-[11px] flex items-center justify-center font-bold">2</span>
+          <span>Desarrollo</span>
+        </button>
+        <button id="nav-cierre" onclick="switchSection('cierre')" class="nav-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 text-slate-300 hover:text-white hover:bg-blender-surface">
+          <span class="w-5 h-5 rounded-full bg-slate-700 text-[11px] flex items-center justify-center font-bold">3</span>
+          <span>Cierre</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <!-- ========================================================= -->
+    <!-- SECCIÓN 1: ANTICIPACIÓN                                   -->
+    <!-- ========================================================= -->
+    <section id="sec-anticipacion" class="animate-section space-y-8">
+      <!-- Hero Banner Introductorio -->
+      <div class="bg-gradient-to-br from-blender-dark via-blender-panel to-blender-blue rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden border border-slate-700">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blender-orange/20 border border-blender-orange/40 text-blender-orangeLight text-xs font-bold uppercase tracking-wider">
+              Etapa 1 • Exploración Inicial
+            </span>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight">
+              Bienvenido al universo <span class="text-blender-orange">3D</span> con Blender
+            </h1>
+            <p class="text-slate-200 text-base sm:text-lg leading-relaxed">
+              <strong>Blender</strong> es una suite de creación 3D totalmente <strong>gratuita y de código abierto</strong>. Con él puedes dar vida a ideas desde cero: esculpir personajes, diseñar escenarios para videojuegos, animar películas completas y crear efectos visuales asombrosos sin pagar licencias.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <div class="flex items-center gap-2 bg-white/10 px-3.5 py-2 rounded-xl text-sm">
+                <span class="text-blender-orange font-bold">✓</span> 100% Gratuito y Libre
+              </div>
+              <div class="flex items-center gap-2 bg-white/10 px-3.5 py-2 rounded-xl text-sm">
+                <span class="text-blender-orange font-bold">✓</span> Multiplataforma (Win/Mac/Linux)
+              </div>
+              <div class="flex items-center gap-2 bg-white/10 px-3.5 py-2 rounded-xl text-sm">
+                <span class="text-blender-orange font-bold">✓</span> Todo en un solo programa
+              </div>
+            </div>
+          </div>
+
+          <!-- Ilustración SVG de Cubo 3D en Viewport -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div class="w-full max-w-xs bg-blender-dark/80 border border-slate-600/60 rounded-2xl p-5 shadow-2xl">
+              <div class="flex items-center justify-between text-xs text-slate-400 mb-3 font-mono">
+                <span>Viewport 3D • Ejes XYZ</span>
+                <span class="text-emerald-400">● Listo</span>
+              </div>
+              <svg viewBox="0 0 240 200" class="w-full h-auto">
+                <!-- Rejilla de piso -->
+                <g stroke="#3E4452" stroke-width="1">
+                  <line x1="30" y1="150" x2="120" y2="115" />
+                  <line x1="65" y1="165" x2="155" y2="130" />
+                  <line x1="100" y1="180" x2="190" y2="145" />
+                  <line x1="210" y1="150" x2="120" y2="115" />
+                  <line x1="175" y1="165" x2="85" y2="130" />
+                  <line x1="140" y1="180" x2="50" y2="145" />
+                </g>
+                <!-- Ejes X (Rojo) y Y (Verde) -->
+                <line x1="35" y1="152" x2="205" y2="152" stroke="#EF4444" stroke-width="2" />
+                <line x1="70" y1="175" x2="170" y2="125" stroke="#22C55E" stroke-width="2" />
+                <!-- Cubo 3D isométrico estilo Blender -->
+                <polygon points="120,45 175,72 120,100 65,72" fill="#FF9A33" stroke="#FFFFFF" stroke-width="2" />
+                <polygon points="65,72 120,100 120,158 65,130" fill="#EA7600" stroke="#FFFFFF" stroke-width="2" />
+                <polygon points="175,72 120,100 120,158 175,130" fill="#265787" stroke="#FFFFFF" stroke-width="2" />
+                <!-- Vértices destacados -->
+                <circle cx="120" cy="45" r="3.5" fill="#FFF" />
+                <circle cx="175" cy="72" r="3.5" fill="#FFF" />
+                <circle cx="65" cy="72" r="3.5" fill="#FFF" />
+                <circle cx="120" cy="100" r="4" fill="#FACC15" />
+                <circle cx="120" cy="158" r="3.5" fill="#FFF" />
+                <circle cx="65" cy="130" r="3.5" fill="#FFF" />
+                <circle cx="175" cy="130" r="3.5" fill="#FFF" />
+              </svg>
+              <p class="text-center text-xs text-slate-300 mt-2">
+                Todo gran proyecto en Blender comienza con figuras simples como el icónico <span class="text-blender-orange font-semibold">Cubo por defecto</span>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actividad Interactiva: ¿Qué crees que puedes crear en Blender? -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blender-blue">Actividad Diagnóstica</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+              ¿Qué crees que puedes crear en Blender?
+            </h2>
+            <p class="text-slate-600 mt-1">
+              Haz clic sobre las tarjetas que consideres que <strong>SÍ es posible hacer</strong> dentro de Blender. ¡Descubre qué tanto conoces el programa!
+            </p>
+          </div>
+          <div class="bg-slate-100 px-4 py-3 rounded-2xl border border-slate-200 text-center shrink-0">
+            <span class="block text-xs text-slate-500 font-semibold uppercase">Usos reales descubiertos</span>
+            <span id="anticipation-counter" class="text-2xl font-extrabold text-blender-orange">0 / 5</span>
+          </div>
+        </div>
+
+        <!-- Cuadrícula de Opciones -->
+        <div id="anticipation-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Las tarjetas se renderizan dinámicamente con JS -->
+        </div>
+
+        <!-- Panel de Retroalimentación Amable -->
+        <div id="anticipation-feedback" class="hidden rounded-2xl p-5 border transition-all">
+          <div class="flex items-start gap-3.5">
+            <div id="feedback-icon" class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 font-bold"></div>
+            <div class="space-y-1">
+              <h3 id="feedback-title" class="font-bold text-base"></h3>
+              <p id="feedback-text" class="text-sm leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botón para avanzar a Desarrollo -->
+        <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100">
+          <p class="text-sm text-slate-500">
+            ¿Listo para aprender cómo funcionan sus herramientas principales y atajos?
+          </p>
+          <button onclick="switchSection('desarrollo')" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-blender-orange hover:bg-orange-600 text-white font-bold shadow-md shadow-orange-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
+            <span>Continuar a Desarrollo</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECCIÓN 2: DESARROLLO                                     -->
+    <!-- ========================================================= -->
+    <section id="sec-desarrollo" class="hidden animate-section space-y-8">
+      <!-- Encabezado de Desarrollo -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blender-blue/10 text-blender-blue text-xs font-bold uppercase tracking-wider">
+              Etapa 2 • Fundamentos Esenciales
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+              Domina lo indispensable de Blender
+            </h2>
+            <p class="text-slate-600 mt-1 max-w-2xl">
+              En Blender la velocidad viene de combinar el ratón con atajos de teclado. Explora cada módulo con explicaciones directas, ilustraciones y sus teclas rápidas.
+            </p>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-900 max-w-sm">
+            <p class="font-bold flex items-center gap-1.5">
+              <span>💡</span> Regla de oro en Blender:
+            </p>
+            <p class="text-xs mt-1 leading-relaxed">
+              Mantén una mano en el ratón y la otra en el lado izquierdo del teclado. No necesitas memorizar todo hoy, ¡solo los 6 bloques esenciales de abajo!
+            </p>
+          </div>
+        </div>
+
+        <!-- Sub-navegación de Categorías de Desarrollo -->
+        <div class="mt-6 flex flex-wrap gap-2 border-t border-slate-100 pt-5" id="dev-tabs">
+          <button onclick="filterDevTopic('all')" data-topic="all" class="dev-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blender-dark text-white transition-all cursor-pointer">
+            Ver Todos (6)
+          </button>
+          <button onclick="filterDevTopic('viewport')" data-topic="viewport" class="dev-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer">
+            1. Navegación Viewport
+          </button>
+          <button onclick="filterDevTopic('modos')" data-topic="modos" class="dev-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer">
+            2. Modos de Trabajo
+          </button>
+          <button onclick="filterDevTopic('transform')" data-topic="transform" class="dev-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer">
+            3. Transformaciones (G/R/S)
+          </button>
+          <button onclick="filterDevTopic('objetos')" data-topic="objetos" class="dev-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer">
+            4. Crear y Eliminar
+          </button>
+          <button onclick="filterDevTopic('modelado')" data-topic="modelado" class="dev-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer">
+            5. Modelado Esencial
+          </button>
+          <button onclick="filterDevTopic('render')" data-topic="render" class="dev-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer">
+            6. Luz y Render
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjetas Didácticas de Desarrollo -->
+      <div id="dev-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- MÓDULO 1: NAVEGACIÓN EN EL VIEWPORT -->
+        <article data-category="viewport" class="dev-card bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-lg bg-blue-50 text-blender-blue font-bold text-xs">Módulo 01</span>
+              <span class="text-xs text-slate-400 font-medium">Moverse por la escena</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">Navegación en el Viewport 3D</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              El <strong>Viewport</strong> es tu ventana al mundo 3D. Para observar tu modelo desde cualquier ángulo necesitas dominar tres movimientos básicos con el ratón.
+            </p>
+          </div>
+
+          <!-- Ilustración SVG didáctica: Ratón y ejes de cámara -->
+          <div class="bg-blender-dark rounded-2xl p-4 flex items-center justify-center border border-slate-700">
+            <svg viewBox="0 0 300 130" class="w-full max-w-xs h-auto">
+              <!-- Esfera orbital -->
+              <circle cx="95" cy="65" r="44" fill="none" stroke="#3B7AB8" stroke-width="1.5" stroke-dasharray="4 3" />
+              <ellipse cx="95" cy="65" rx="44" ry="16" fill="none" stroke="#EA7600" stroke-width="2" />
+              <!-- Cubo central -->
+              <rect x="81" y="51" width="28" height="28" rx="4" fill="#EA7600" opacity="0.9" />
+              <text x="95" y="69" text-anchor="middle" fill="#FFF" font-size="10" font-family="monospace" font-weight="bold">3D</text>
+              <!-- Flechas orbitales -->
+              <polygon points="138,61 143,67 134,68" fill="#EA7600" />
+              <!-- Esquema de Ratón -->
+              <rect x="195" y="22" width="54" height="86" rx="24" fill="#282B33" stroke="#94A3B8" stroke-width="2" />
+              <line x1="222" y1="22" x2="222" y2="55" stroke="#94A3B8" stroke-width="1.5" />
+              <line x1="195" y1="55" x2="249" y2="55" stroke="#94A3B8" stroke-width="1.5" />
+              <!-- Rueda central resaltada -->
+              <rect x="217" y="30" width="10" height="19" rx="5" fill="#EA7600" />
+              <text x="222" y="122" text-anchor="middle" fill="#CBD5E1" font-size="10" font-family="sans-serif">Rueda / Clic Central</text>
+            </svg>
+          </div>
+
+          <!-- Lista de Atajos -->
+          <div class="space-y-2.5 bg-slate-50 p-4 rounded-2xl border border-slate-100 text-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Orbitar (girar vista):</span>
+              <span class="kbd-key-light">Clic Central (Rueda)</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Desplazar (Panear):</span>
+              <div><span class="kbd-key-light">Shift</span> + <span class="kbd-key-light">Clic Central</span></div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Acercar / Alejar (Zoom):</span>
+              <span class="kbd-key-light">Girar Rueda</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Vista de Cámara:</span>
+              <span class="kbd-key-light">Numpad 0</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- MÓDULO 2: MODOS DE TRABAJO -->
+        <article data-category="modos" class="dev-card bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-lg bg-orange-50 text-blender-orange font-bold text-xs">Módulo 02</span>
+              <span class="text-xs text-slate-400 font-medium">Estructura de mallas</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">Modo Objeto vs. Modo Edición</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              En <strong>Modo Objeto</strong> mueves piezas enteras como si fueran juguetes. Al entrar en <strong>Modo Edición</strong>, puedes moldear la "plastilina" interna: sus <em>vértices</em>, <em>bordes</em> y <em>caras</em>.
+            </p>
+          </div>
+
+          <!-- Ilustración SVG didáctica: Object Mode vs Edit Mode -->
+          <div class="bg-blender-dark rounded-2xl p-4 flex items-center justify-center border border-slate-700">
+            <svg viewBox="0 0 300 130" class="w-full max-w-xs h-auto">
+              <!-- Izquierda: Modo Objeto -->
+              <rect x="25" y="25" width="75" height="75" rx="6" fill="#3B7AB8" stroke="#EA7600" stroke-width="2.5" />
+              <text x="62" y="116" text-anchor="middle" fill="#CBD5E1" font-size="10" font-weight="bold">Modo Objeto</text>
+
+              <!-- Flecha Tab en medio -->
+              <path d="M115 62 L175 62" stroke="#EA7600" stroke-width="2.5" stroke-dasharray="3 2" />
+              <rect x="125" y="47" width="40" height="22" rx="5" fill="#474C59" stroke="#94A3B8" />
+              <text x="145" y="61" text-anchor="middle" fill="#FFF" font-size="10" font-family="monospace" font-weight="bold">TAB</text>
+
+              <!-- Derecha: Modo Edición (vértices y subdivisiones) -->
+              <rect x="195" y="25" width="75" height="75" fill="#282B33" stroke="#EA7600" stroke-width="2" />
+              <line x1="232.5" y1="25" x2="232.5" y2="100" stroke="#EA7600" stroke-width="1.5" />
+              <line x1="195" y1="62.5" x2="270" y2="62.5" stroke="#EA7600" stroke-width="1.5" />
+              <!-- Vértices (puntos naranja brillante) -->
+              <circle cx="195" cy="25" r="4" fill="#FACC15" />
+              <circle cx="232.5" cy="25" r="4" fill="#FACC15" />
+              <circle cx="270" cy="25" r="4" fill="#FACC15" />
+              <circle cx="195" cy="62.5" r="4" fill="#FACC15" />
+              <circle cx="232.5" cy="62.5" r="4" fill="#FACC15" />
+              <circle cx="270" cy="62.5" r="4" fill="#FACC15" />
+              <circle cx="195" cy="100" r="4" fill="#FACC15" />
+              <circle cx="232.5" cy="100" r="4" fill="#FACC15" />
+              <circle cx="270" cy="100" r="4" fill="#FACC15" />
+              <text x="232" y="116" text-anchor="middle" fill="#FF9A33" font-size="10" font-weight="bold">Modo Edición</text>
+            </svg>
+          </div>
+
+          <div class="space-y-2.5 bg-slate-50 p-4 rounded-2xl border border-slate-100 text-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Alternar Objeto / Edición:</span>
+              <span class="kbd-key-light">Tab</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Seleccionar Vértices (Edición):</span>
+              <span class="kbd-key-light">1</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Seleccionar Bordes / Aristas:</span>
+              <span class="kbd-key-light">2</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Seleccionar Caras:</span>
+              <span class="kbd-key-light">3</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- MÓDULO 3: TRANSFORMACIONES BÁSICAS -->
+        <article data-category="transform" class="dev-card bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-xs">Módulo 03</span>
+              <span class="text-xs text-slate-400 font-medium">Los 3 pilares</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">Transformaciones: Mover, Rotar y Escalar</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Son las tres acciones más usadas en todo Blender. Tras presionar <kbd class="font-mono font-bold text-slate-900">G</kbd>, <kbd class="font-mono font-bold text-slate-900">R</kbd> o <kbd class="font-mono font-bold text-slate-900">S</kbd>, puedes pulsar <strong>X, Y o Z</strong> para bloquear el movimiento en un solo eje.
+            </p>
+          </div>
+
+          <!-- Ilustración SVG didáctica: G, R, S -->
+          <div class="bg-blender-dark rounded-2xl p-4 flex items-center justify-center border border-slate-700">
+            <svg viewBox="0 0 300 130" class="w-full max-w-xs h-auto">
+              <!-- G: Mover -->
+              <rect x="25" y="42" width="44" height="44" rx="6" fill="#3B7AB8" />
+              <line x1="47" y1="22" x2="47" y2="106" stroke="#38BDF8" stroke-width="2" />
+              <line x1="12" y1="64" x2="82" y2="64" stroke="#EF4444" stroke-width="2" />
+              <text x="47" y="122" text-anchor="middle" fill="#FFF" font-size="11" font-weight="bold">G (Grab)</text>
+
+              <!-- R: Rotar -->
+              <circle cx="150" cy="64" r="32" fill="none" stroke="#22C55E" stroke-width="2.2" stroke-dasharray="6 3" />
+              <rect x="132" y="46" width="36" height="36" rx="5" fill="#EA7600" transform="rotate(22 150 64)" />
+              <text x="150" y="122" text-anchor="middle" fill="#FFF" font-size="11" font-weight="bold">R (Rotate)</text>
+
+              <!-- S: Escalar -->
+              <rect x="220" y="34" width="60" height="60" rx="6" fill="none" stroke="#FACC15" stroke-width="1.8" stroke-dasharray="3 3" />
+              <rect x="234" y="48" width="32" height="32" rx="4" fill="#A855F7" />
+              <text x="250" y="122" text-anchor="middle" fill="#FFF" font-size="11" font-weight="bold">S (Scale)</text>
+            </svg>
+          </div>
+
+          <div class="space-y-2.5 bg-slate-50 p-4 rounded-2xl border border-slate-100 text-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Mover (Grab):</span>
+              <span class="kbd-key-light">G</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Rotar (Rotate):</span>
+              <span class="kbd-key-light">R</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Escalar tamaño (Scale):</span>
+              <span class="kbd-key-light">S</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Bloquear a un eje específico:</span>
+              <div><span class="kbd-key-light">X</span> <span class="kbd-key-light">Y</span> <span class="kbd-key-light">Z</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- MÓDULO 4: CREACIÓN Y ELIMINACIÓN -->
+        <article data-category="objetos" class="dev-card bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-lg bg-purple-50 text-purple-700 font-bold text-xs">Módulo 04</span>
+              <span class="text-xs text-slate-400 font-medium">Poblar la escena</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">Crear y Eliminar Objetos</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              ¿Necesitas una esfera, un cilindro, una luz o una cámara? Usa el menú <strong>Agregar (Add)</strong>. Y si algo sobra en tu escena, bórralo al instante o duplícalo.
+            </p>
+          </div>
+
+          <!-- Ilustración SVG didáctica: Menú Shift+A -->
+          <div class="bg-blender-dark rounded-2xl p-4 flex items-center justify-center border border-slate-700">
+            <svg viewBox="0 0 300 130" class="w-full max-w-xs h-auto">
+              <!-- Ventana flotante Shift + A -->
+              <rect x="35" y="16" width="120" height="98" rx="8" fill="#1E2028" stroke="#64748B" stroke-width="1.5" />
+              <rect x="35" y="16" width="120" height="22" rx="8" fill="#265787" />
+              <text x="95" y="31" text-anchor="middle" fill="#FFF" font-size="10" font-weight="bold">+ Add (Shift + A)</text>
+              <text x="48" y="54" fill="#FF9A33" font-size="10" font-weight="bold">▸ Mesh (Cubo, Esfera)</text>
+              <text x="48" y="72" fill="#CBD5E1" font-size="10">▸ Curve (Curvas)</text>
+              <text x="48" y="90" fill="#CBD5E1" font-size="10">▸ Light (Iluminación)</text>
+              <text x="48" y="106" fill="#CBD5E1" font-size="10">▸ Camera (Cámara)</text>
+
+              <!-- Formas resultantes -->
+              <circle cx="220" cy="45" r="20" fill="#EA7600" />
+              <polygon points="220,76 242,112 198,112" fill="#38BDF8" />
+            </svg>
+          </div>
+
+          <div class="space-y-2.5 bg-slate-50 p-4 rounded-2xl border border-slate-100 text-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Agregar Malla / Luz / Cámara:</span>
+              <div><span class="kbd-key-light">Shift</span> + <span class="kbd-key-light">A</span></div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Duplicar objeto seleccionado:</span>
+              <div><span class="kbd-key-light">Shift</span> + <span class="kbd-key-light">D</span></div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Eliminar selección:</span>
+              <div><span class="kbd-key-light">X</span> o <span class="kbd-key-light">Supr</span></div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Seleccionar / Deseleccionar todo:</span>
+              <div><span class="kbd-key-light">A</span> / <span class="kbd-key-light">Alt</span> + <span class="kbd-key-light">A</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- MÓDULO 5: HERRAMIENTAS DE MODELADO ESENCIALES -->
+        <article data-category="modelado" class="dev-card bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-xs">Módulo 05</span>
+              <span class="text-xs text-slate-400 font-medium">Dentro de Modo Edición</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">Herramientas de Modelado Esenciales</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Al entrar en <strong>Modo Edición</strong> (<kbd class="font-mono font-bold">Tab</kbd>), estas 4 herramientas te permiten esculpir formas complejas partiendo de un simple cubo.
+            </p>
+          </div>
+
+          <!-- Ilustración SVG didáctica: Extruir, Inset, Bevel, Loop Cut -->
+          <div class="bg-blender-dark rounded-2xl p-4 flex items-center justify-center border border-slate-700">
+            <svg viewBox="0 0 300 130" class="w-full max-w-xs h-auto">
+              <!-- Extrude (E) -->
+              <rect x="20" y="55" width="45" height="45" fill="#265787" stroke="#94A3B8" stroke-width="1.5" />
+              <rect x="28" y="25" width="29" height="30" fill="#EA7600" stroke="#FFF" stroke-width="1.5" />
+              <path d="M42 45 L42 15" stroke="#FACC15" stroke-width="2" />
+              <text x="42" y="118" text-anchor="middle" fill="#FFF" font-size="10" font-weight="bold">Extruir (E)</text>
+
+              <!-- Inset (I) -->
+              <rect x="92" y="40" width="52" height="52" fill="#265787" stroke="#94A3B8" stroke-width="1.5" />
+              <rect x="103" y="51" width="30" height="30" fill="#FF9A33" stroke="#FFF" stroke-width="1.5" />
+              <text x="118" y="118" text-anchor="middle" fill="#FFF" font-size="10" font-weight="bold">Inset (I)</text>
+
+              <!-- Bevel (Ctrl+B) -->
+              <polygon points="175,40 205,40 218,53 218,92 165,92 165,50" fill="#22C55E" stroke="#FFF" stroke-width="1.5" />
+              <text x="192" y="118" text-anchor="middle" fill="#FFF" font-size="10" font-weight="bold">Bevel</text>
+
+              <!-- Loop Cut (Ctrl+R) -->
+              <rect x="235" y="40" width="48" height="52" fill="#265787" stroke="#94A3B8" stroke-width="1.5" />
+              <line x1="259" y1="36" x2="259" y2="96" stroke="#FACC15" stroke-width="2.5" />
+              <text x="259" y="118" text-anchor="middle" fill="#FFF" font-size="10" font-weight="bold">Loop Cut</text>
+            </svg>
+          </div>
+
+          <div class="space-y-2.5 bg-slate-50 p-4 rounded-2xl border border-slate-100 text-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Extruir (sacar nueva geometría):</span>
+              <span class="kbd-key-light">E</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Insertar cara interior (Inset):</span>
+              <span class="kbd-key-light">I</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Biselar bordes (Bevel):</span>
+              <div><span class="kbd-key-light">Ctrl</span> + <span class="kbd-key-light">B</span></div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Corte en bucle (Loop Cut):</span>
+              <div><span class="kbd-key-light">Ctrl</span> + <span class="kbd-key-light">R</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- MÓDULO 6: MATERIALES, ILUMINACIÓN Y RENDERIZADO -->
+        <article data-category="render" class="dev-card bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-lg bg-amber-50 text-amber-700 font-bold text-xs">Módulo 06</span>
+              <span class="text-xs text-slate-400 font-medium">Acabado final</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">Sombreado, Luces y Renderizado</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Dale color, brillo metálico o vidrio con <strong>Materiales</strong>. Blender incluye dos motores de render: <strong>Eevee</strong> (ultra rápido en tiempo real) y <strong>Cycles</strong> (fotorrealismo físico).
+            </p>
+          </div>
+
+          <!-- Ilustración SVG didáctica: Sombreado y F12 -->
+          <div class="bg-blender-dark rounded-2xl p-4 flex items-center justify-center border border-slate-700">
+            <svg viewBox="0 0 300 130" class="w-full max-w-xs h-auto">
+              <defs>
+                <radialGradient id="sphereGrad" cx="35%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#FFE0B2" />
+                  <stop offset="45%" stop-color="#EA7600" />
+                  <stop offset="100%" stop-color="#1E1B4B" />
+                </radialGradient>
+              </defs>
+              <!-- Foco de luz -->
+              <circle cx="55" cy="30" r="10" fill="#FACC15" />
+              <line x1="68" y1="38" x2="105" y2="55" stroke="#FACC15" stroke-width="1.5" stroke-dasharray="3 3" />
+              <!-- Esfera renderizada -->
+              <circle cx="145" cy="68" r="38" fill="url(#sphereGrad)" />
+              <!-- Etiqueta F12 -->
+              <rect x="208" y="45" width="66" height="44" rx="10" fill="#265787" stroke="#60A5FA" stroke-width="1.5" />
+              <text x="241" y="65" text-anchor="middle" fill="#FFF" font-size="12" font-family="monospace" font-weight="bold">F12</text>
+              <text x="241" y="80" text-anchor="middle" fill="#CBD5E1" font-size="9">Render Imagen</text>
+            </svg>
+          </div>
+
+          <div class="space-y-2.5 bg-slate-50 p-4 rounded-2xl border border-slate-100 text-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Menú de vista de sombreado:</span>
+              <span class="kbd-key-light">Z</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Renderizar imagen final:</span>
+              <span class="kbd-key-light">F12</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Motor en tiempo real:</span>
+              <span class="px-2.5 py-0.5 rounded-md bg-blue-100 text-blender-blue font-bold text-xs">EEVEE</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-700 font-medium">Motor fotorrealista:</span>
+              <span class="px-2.5 py-0.5 rounded-md bg-orange-100 text-blender-orange font-bold text-xs">CYCLES</span>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- MINI LABORATORIO INTERACTIVO DE ATAJOS (G, R, S + EJES) -->
+      <div class="bg-blender-dark text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-700 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-700 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blender-orangeLight">Laboratorio Práctico</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold mt-1">
+              ¡Prueba los atajos en el Mini-Viewport 3D!
+            </h3>
+            <p class="text-sm text-slate-300 mt-1">
+              Haz clic en los botones de atajo o <strong>pulsa las teclas reales en tu teclado</strong> (<span class="font-mono text-blender-orangeLight font-bold">G</span>, <span class="font-mono text-blender-orangeLight font-bold">R</span>, <span class="font-mono text-blender-orangeLight font-bold">S</span>, <span class="font-mono text-red-400 font-bold">X</span>, <span class="font-mono text-emerald-400 font-bold">Y</span>, <span class="font-mono text-sky-400 font-bold">Z</span>) para transformar el cubo.
+            </p>
+          </div>
+          <button onclick="resetSimCube()" class="px-4 py-2 rounded-xl bg-blender-surface hover:bg-slate-600 text-xs font-bold text-slate-200 border border-slate-600 transition-all self-start md:self-center cursor-pointer">
+            ↺ Reiniciar Cubo (Alt+G/R/S)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Lienzo SVG Interactivo -->
+          <div class="lg:col-span-7 bg-[#17191E] rounded-2xl border border-slate-700 p-4 relative overflow-hidden">
+            <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-2">
+              <span id="sim-status-label">Modo: Listo • Selecciona G, R o S</span>
+              <span id="sim-axis-label" class="text-slate-400">Eje: Libre</span>
+            </div>
+            <svg id="sim-viewport" viewBox="0 0 400 240" class="w-full h-56 sm:h-64 select-none">
+              <!-- Rejilla de fondo -->
+              <g stroke="#2B303C" stroke-width="1">
+                <line x1="0" y1="60" x2="400" y2="60" />
+                <line x1="0" y1="120" x2="400" y2="120" />
+                <line x1="0" y1="180" x2="400" y2="180" />
+                <line x1="100" y1="0" x2="100" y2="240" />
+                <line x1="200" y1="0" x2="200" y2="240" />
+                <line x1="300" y1="0" x2="300" y2="240" />
+              </g>
+              <!-- Guías de ejes dinámicas -->
+              <line id="guide-x" x1="0" y1="120" x2="400" y2="120" stroke="#EF4444" stroke-width="2" opacity="0.25" />
+              <line id="guide-y" x1="200" y1="0" x2="200" y2="240" stroke="#22C55E" stroke-width="2" opacity="0.25" />
+              <line id="guide-z" x1="80" y1="220" x2="320" y2="20" stroke="#38BDF8" stroke-width="2" stroke-dasharray="5 4" opacity="0.25" />
+
+              <!-- Grupo del Cubo Transformable -->
+              <g id="sim-cube-group" transform="translate(200, 120) rotate(0) scale(1)">
+                <!-- Caras del cubo isométrico -->
+                <polygon points="0,-42 42,-20 0,2 -42,-20" fill="#FF9A33" stroke="#FFF" stroke-width="2" />
+                <polygon points="-42,-20 0,2 0,46 -42,24" fill="#EA7600" stroke="#FFF" stroke-width="2" />
+                <polygon points="42,-20 0,2 0,46 42,24" fill="#265787" stroke="#FFF" stroke-width="2" />
+                <!-- Punto de origen naranja -->
+                <circle cx="0" cy="2" r="4" fill="#FACC15" />
+              </g>
+            </svg>
+          </div>
+
+          <!-- Controles del Simulador -->
+          <div class="lg:col-span-5 space-y-4">
+            <div>
+              <p class="text-xs font-bold uppercase text-slate-400 mb-2">1. Elige Transformación:</p>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="applySimAction('G')" class="p-3 rounded-xl bg-blender-panel hover:bg-blender-surface border border-slate-600 flex flex-col items-center gap-1 transition-all cursor-pointer">
+                  <span class="kbd-key">G</span>
+                  <span class="text-xs font-semibold">Mover</span>
+                </button>
+                <button onclick="applySimAction('R')" class="p-3 rounded-xl bg-blender-panel hover:bg-blender-surface border border-slate-600 flex flex-col items-center gap-1 transition-all cursor-pointer">
+                  <span class="kbd-key">R</span>
+                  <span class="text-xs font-semibold">Rotar</span>
+                </button>
+                <button onclick="applySimAction('S')" class="p-3 rounded-xl bg-blender-panel hover:bg-blender-surface border border-slate-600 flex flex-col items-center gap-1 transition-all cursor-pointer">
+                  <span class="kbd-key">S</span>
+                  <span class="text-xs font-semibold">Escalar</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-xs font-bold uppercase text-slate-400 mb-2">2. Restringir Eje (X, Y, Z):</p>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="setSimAxis('X')" class="p-2.5 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-500/40 flex items-center justify-center gap-2 text-xs font-bold text-red-300 cursor-pointer">
+                  <span class="kbd-key">X</span> Rojo
+                </button>
+                <button onclick="setSimAxis('Y')" class="p-2.5 rounded-xl bg-emerald-950/50 hover:bg-emerald-900/60 border border-emerald-500/40 flex items-center justify-center gap-2 text-xs font-bold text-emerald-300 cursor-pointer">
+                  <span class="kbd-key">Y</span> Verde
+                </button>
+                <button onclick="setSimAxis('Z')" class="p-2.5 rounded-xl bg-sky-950/50 hover:bg-sky-900/60 border border-sky-500/40 flex items-center justify-center gap-2 text-xs font-bold text-sky-300 cursor-pointer">
+                  <span class="kbd-key">Z</span> Azul
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-blender-panel/80 p-3.5 rounded-xl border border-slate-700 text-xs text-slate-300 leading-relaxed">
+              <strong class="text-blender-orangeLight">Tip de flujo:</strong> Cada vez que presionas <span class="font-mono font-bold">G</span>, <span class="font-mono font-bold">R</span> o <span class="font-mono font-bold">S</span> aquí, aplicas un paso de transformación sobre el eje activo.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegación hacia Cierre -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <button onclick="switchSection('anticipacion')" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-all cursor-pointer">
+          ← Volver a Anticipación
+        </button>
+        <button onclick="switchSection('cierre')" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-blender-orange hover:bg-orange-600 text-white font-bold shadow-md shadow-orange-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
+          <span>Ir al Cierre y Cuestionario (10 preguntas)</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECCIÓN 3: CIERRE                                         -->
+    <!-- ========================================================= -->
+    <section id="sec-cierre" class="hidden animate-section space-y-8">
+      <!-- Banner de Logro y Motivación -->
+      <div class="bg-gradient-to-r from-blender-blue via-slate-800 to-blender-dark rounded-3xl p-6 sm:p-10 text-white shadow-xl border border-slate-700">
+        <div class="max-w-3xl space-y-3">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold uppercase tracking-wider">
+            Etapa 3 • Consolidación y Evaluación
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight">
+            ¡Felicidades! Ya conoces los pilares indispensables de Blender
+          </h2>
+          <p class="text-slate-200 text-base leading-relaxed">
+            Ahora sabes cómo moverte en el espacio 3D, alternar entre <strong>Modo Objeto</strong> y <strong>Modo Edición</strong>, transformar figuras con <strong>G, R y S</strong>, modelar geometría y renderizar tus escenas. Pon a prueba tus conocimientos con este reto rápido de <strong>10 preguntas</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Cuestionario Interactivo de 10 Preguntas -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Cuestionario Final de Blender</h3>
+            <p class="text-sm text-slate-500">Responde las 10 preguntas basadas en lo que aprendiste en la sección Desarrollo.</p>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 self-start sm:self-center">
+            Respondidas: <span id="quiz-answered-count" class="text-blender-orange text-sm">0</span> / 10
+          </div>
+        </div>
+
+        <!-- Contenedor de las 10 preguntas -->
+        <div id="quiz-questions-list" class="space-y-6">
+          <!-- Renderizado dinámico con JS -->
+        </div>
+
+        <!-- Botón de Calificar -->
+        <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p id="quiz-warning" class="text-sm font-medium text-amber-600 hidden">
+            Por favor responde todas las preguntas antes de finalizar la evaluación.
+          </p>
+          <div class="flex flex-wrap gap-3 w-full sm:w-auto sm:ml-auto">
+            <button onclick="resetQuiz()" class="flex-1 sm:flex-initial px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-all cursor-pointer">
+              Reiniciar Cuestionario
+            </button>
+            <button onclick="gradeQuiz()" class="flex-1 sm:flex-initial px-7 py-3.5 rounded-xl bg-blender-orange hover:bg-orange-600 text-white font-bold shadow-md shadow-orange-500/20 transition-all cursor-pointer">
+              Finalizar y Ver Puntaje
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel de Resultados y Tips Personalizados -->
+      <div id="quiz-results-panel" class="hidden rounded-3xl p-6 sm:p-8 bg-white shadow-lg border-2 border-blender-orange/40 space-y-6">
+        <div class="flex flex-col md:flex-row items-center gap-6 border-b border-slate-100 pb-6">
+          <!-- Círculo de Puntaje -->
+          <div id="score-badge" class="w-28 h-28 rounded-full flex flex-col items-center justify-center border-4 shrink-0 shadow-inner">
+            <span id="score-number" class="text-3xl font-extrabold">0/10</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider opacity-80">Puntaje</span>
+          </div>
+          <div class="space-y-2 text-center md:text-left">
+            <h3 id="result-heading" class="text-2xl font-extrabold text-slate-900"></h3>
+            <p id="result-message" class="text-slate-600 text-sm sm:text-base leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Desglose de Tips para preguntas falladas -->
+        <div id="tips-container" class="space-y-4">
+          <!-- Renderizado dinámico -->
+        </div>
+
+        <div class="pt-2 flex flex-wrap gap-3 justify-end">
+          <button onclick="switchSection('desarrollo')" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-all cursor-pointer">
+            Repasar en Desarrollo
+          </button>
+          <button onclick="resetQuiz()" class="px-6 py-3 rounded-xl bg-blender-blue hover:bg-blue-800 text-white font-bold text-sm shadow transition-all cursor-pointer">
+            Intentar de Nuevo
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="bg-blender-dark text-slate-400 text-xs py-6 border-t border-slate-800 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p>Guía Educativa Interactiva de <strong class="text-white">Blender 3D</strong> • Aprendizaje en 3 Etapas</p>
+      <p class="text-slate-500">Atajos basados en la configuración estándar de Blender</p>
+    </div>
+  </footer>
+
+  <!-- Lógica JavaScript Completa -->
+  <script>
+    // =========================================================================
+    // 1. NAVEGACIÓN ENTRE SECCIONES (Anticipación, Desarrollo, Cierre)
+    // =========================================================================
+    let currentSection = 'anticipacion';
+
+    function switchSection(sectionId) {
+      currentSection = sectionId;
+      const sections = ['anticipacion', 'desarrollo', 'cierre'];
+
+      sections.forEach(sec => {
+        const el = document.getElementById(`sec-${sec}`);
+        const btn = document.getElementById(`nav-${sec}`);
+        if (sec === sectionId) {
+          el.classList.remove('hidden');
+          btn.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-blender-surface');
+          btn.classList.add('bg-blender-orange', 'text-white', 'shadow');
+          btn.querySelector('span:first-child').classList.remove('bg-slate-700');
+          btn.querySelector('span:first-child').classList.add('bg-white/20');
+        } else {
+          el.classList.add('hidden');
+          btn.classList.add('text-slate-300', 'hover:text-white', 'hover:bg-blender-surface');
+          btn.classList.remove('bg-blender-orange', 'text-white', 'shadow');
+          btn.querySelector('span:first-child').classList.add('bg-slate-700');
+          btn.querySelector('span:first-child').classList.remove('bg-white/20');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 2. SECCIÓN ANTICIPACIÓN: TARJETAS INTERACTIVAS
+    // =========================================================================
+    const anticipationItems = [
+      {
+        id: 1,
+        title: "Películas animadas completas",
+        icon: "🎬",
+        isPossible: true,
+        feedback: "¡Exacto! Blender cuenta con herramientas completas de rigging, animación y renderizado. Películas galardonadas como 'Flow' (ganadora del Óscar) y los cortometrajes de Blender Studio fueron hechos aquí."
+      },
+      {
+        id: 2,
+        title: "Compilar sistemas operativos desde cero",
+        icon: "💻",
+        isPossible: false,
+        feedback: "¡Buen intento, pero no! Aunque Blender usa Python para automatizar tareas y crear complementos, es un estudio de creación audiovisual 3D/2D, no un compilador de sistemas operativos."
+      },
+      {
+        id: 3,
+        title: "Personajes y escenarios para videojuegos",
+        icon: "🎮",
+        isPossible: true,
+        feedback: "¡Correcto! Miles de estudios indie y AAA usan Blender para modelar personajes, texturizar objetos y exportarlos a motores como Unity, Unreal Engine o Godot."
+      },
+      {
+        id: 4,
+        title: "Hacer café expreso real",
+        icon: "☕",
+        isPossible: false,
+        feedback: "¡Casi! Puedes modelar y renderizar una taza de café hiperrealista con vapor animado en 3D, pero lamentablemente Blender aún no puede prepararte un café real para desayunar."
+      },
+      {
+        id: 5,
+        title: "Esculturas digitales orgánicas",
+        icon: "🗿",
+        isPossible: true,
+        feedback: "¡Así es! Blender incluye un modo de escultura digital ('Sculpt Mode') con pinceles dinámicos ideales para criaturas, rostros y detalles orgánicos."
+      },
+      {
+        id: 6,
+        title: "Crear hojas de cálculo contables",
+        icon: "📊",
+        isPossible: false,
+        feedback: "No exactamente. Aunque Blender tiene un editor llamado 'Spreadsheet' para inspeccionar datos de vértices y geometría, no sirve para llevar la contabilidad ni finanzas de una empresa."
+      },
+      {
+        id: 7,
+        title: "Efectos visuales (VFX) y simulación",
+        icon: "🔥",
+        isPossible: true,
+        feedback: "¡Muy bien! Blender permite rastrear cámaras reales (Motion Tracking) e integrar fuego, humo, líquidos, telas y explosiones sobre videos reales."
+      },
+      {
+        id: 8,
+        title: "Animación 2D y edición de video",
+        icon: "✏️",
+        isPossible: true,
+        feedback: "¡Totalmente cierto! Gracias a su herramienta 'Grease Pencil', puedes dibujar y animar en 2D dentro de un espacio 3D, además de montar clips en su editor de video integrado."
+      }
+    ];
+
+    const discoveredTrueIds = new Set();
+
+    function renderAnticipationCards() {
+      const grid = document.getElementById('anticipation-grid');
+      grid.innerHTML = '';
+
+      anticipationItems.forEach(item => {
+        const card = document.createElement('button');
+        card.id = `ant-card-${item.id}`;
+        card.type = 'button';
+        card.onclick = () => handleAnticipationClick(item);
+        card.className = "text-left p-5 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:bg-white hover:border-blender-orange/60 hover:shadow-md transition-all flex flex-col justify-between gap-3 cursor-pointer group";
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-3xl">${item.icon}</span>
+            <span class="status-pill text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600 group-hover:bg-blender-orange/15 group-hover:text-blender-orange transition-colors">
+              ¿Posible?
+            </span>
+          </div>
+          <h3 class="font-bold text-slate-800 text-sm sm:text-base leading-snug">
+            ${item.title}
+          </h3>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function handleAnticipationClick(item) {
+      const card = document.getElementById(`ant-card-${item.id}`);
+      const pill = card.querySelector('.status-pill');
+      const feedbackBox = document.getElementById('anticipation-feedback');
+      const feedbackIcon = document.getElementById('feedback-icon');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const feedbackText = document.getElementById('feedback-text');
+
+      if (item.isPossible) {
+        discoveredTrueIds.add(item.id);
+        card.className = "text-left p-5 rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 shadow-sm transition-all flex flex-col justify-between gap-3 cursor-pointer";
+        pill.className = "status-pill text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white";
+        pill.textContent = "✓ ¡Sí se puede!";
+
+        feedbackBox.className = "rounded-2xl p-5 border border-emerald-200 bg-emerald-50 text-emerald-950 transition-all";
+        feedbackIcon.className = "w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0 font-bold";
+        feedbackIcon.textContent = "✓";
+        feedbackTitle.textContent = `¡Acertaste! "${item.title}" es posible en Blender`;
+      } else {
+        card.className = "text-left p-5 rounded-2xl border-2 border-amber-400 bg-amber-50/80 shadow-sm transition-all flex flex-col justify-between gap-3 cursor-pointer";
+        pill.className = "status-pill text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500 text-white";
+        pill.textContent = "✕ No es su función";
+
+        feedbackBox.className = "rounded-2xl p-5 border border-amber-200 bg-amber-50 text-amber-950 transition-all";
+        feedbackIcon.className = "w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center text-lg shrink-0 font-bold";
+        feedbackIcon.textContent = "💡";
+        feedbackTitle.textContent = `Corrección amable sobre "${item.title}"`;
+      }
+
+      feedbackText.textContent = item.feedback;
+      feedbackBox.classList.remove('hidden');
+
+      document.getElementById('anticipation-counter').textContent = `${discoveredTrueIds.size} / 5`;
+    }
+
+    // =========================================================================
+    // 3. SECCIÓN DESARROLLO: FILTROS Y SIMULADOR 3D DE ATAJOS
+    // =========================================================================
+    function filterDevTopic(topic) {
+      const buttons = document.querySelectorAll('.dev-tab-btn');
+      buttons.forEach(btn => {
+        if (btn.dataset.topic === topic) {
+          btn.className = "dev-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blender-dark text-white transition-all cursor-pointer";
+        } else {
+          btn.className = "dev-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer";
+        }
+      });
+
+      const cards = document.querySelectorAll('.dev-card');
+      cards.forEach(card => {
+        if (topic === 'all' || card.dataset.category === topic) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    // Estado del cubo en el Mini-Viewport
+    const simState = {
+      x: 200,
+      y: 120,
+      rot: 0,
+      scale: 1,
+      axis: 'FREE',
+      lastTool: null
+    };
+
+    function updateSimCubeRender() {
+      const group = document.getElementById('sim-cube-group');
+      group.setAttribute(
+        'transform',
+        `translate(${simState.x}, ${simState.y}) rotate(${simState.rot}) scale(${simState.scale})`
+      );
+
+      // Resaltar guía de eje
+      document.getElementById('guide-x').setAttribute('opacity', simState.axis === 'X' ? '0.9' : '0.2');
+      document.getElementById('guide-y').setAttribute('opacity', simState.axis === 'Y' ? '0.9' : '0.2');
+      document.getElementById('guide-z').setAttribute('opacity', simState.axis === 'Z' ? '0.9' : '0.2');
+    }
+
+    function setSimAxis(axis) {
+      simState.axis = axis;
+      const axisNames = {
+        X: 'Eje X (Horizontal Rojo)',
+        Y: 'Eje Y (Vertical Verde)',
+        Z: 'Eje Z (Profundidad Azul)'
+      };
+      document.getElementById('sim-axis-label').textContent = axisNames[axis] || 'Eje: Libre';
+      document.getElementById('sim-axis-label').className =
+        axis === 'X' ? 'text-red-400 font-bold' :
+        axis === 'Y' ? 'text-emerald-400 font-bold' : 'text-sky-400 font-bold';
+      updateSimCubeRender();
+    }
+
+    function applySimAction(tool) {
+      simState.lastTool = tool;
+      const statusLabel = document.getElementById('sim-status-label');
+
+      if (tool === 'G') {
+        statusLabel.textContent = 'Atajo activo: G (Mover / Grab)';
+        if (simState.axis === 'X') {
+          simState.x = simState.x >= 290 ? 110 : simState.x + 35;
+        } else if (simState.axis === 'Y') {
+          simState.y = simState.y <= 55 ? 185 : simState.y - 30;
+        } else if (simState.axis === 'Z') {
+          simState.x = simState.x >= 280 ? 130 : simState.x + 25;
+          simState.y = simState.y <= 65 ? 170 : simState.y - 22;
+        } else {
+          simState.x = simState.x >= 275 ? 135 : simState.x + 30;
+          simState.y = simState.y >= 165 ? 85 : simState.y + 18;
+        }
+      } else if (tool === 'R') {
+        statusLabel.textContent = 'Atajo activo: R (Rotar / Rotate)';
+        simState.rot = (simState.rot + 30) % 360;
+      } else if (tool === 'S') {
+        statusLabel.textContent = 'Atajo activo: S (Escalar / Scale)';
+        simState.scale = simState.scale >= 1.55 ? 0.75 : Number((simState.scale + 0.2).toFixed(2));
+      }
+
+      updateSimCubeRender();
+    }
+
+    function resetSimCube() {
+      simState.x = 200;
+      simState.y = 120;
+      simState.rot = 0;
+      simState.scale = 1;
+      simState.axis = 'FREE';
+      document.getElementById('sim-status-label').textContent = 'Cubo reiniciado (Alt+G / Alt+R / Alt+S)';
+      document.getElementById('sim-axis-label').textContent = 'Eje: Libre';
+      document.getElementById('sim-axis-label').className = 'text-slate-400';
+      updateSimCubeRender();
+    }
+
+    // Escuchar teclado real cuando el usuario está en Desarrollo
+    window.addEventListener('keydown', (e) => {
+      if (currentSection !== 'desarrollo') return;
+      const key = e.key.toUpperCase();
+      if (['G', 'R', 'S'].includes(key)) {
+        applySimAction(key);
+      } else if (['X', 'Y', 'Z'].includes(key)) {
+        setSimAxis(key);
+      }
+    });
+
+    // =========================================================================
+    // 4. SECCIÓN CIERRE: CUESTIONARIO DE 10 PREGUNTAS Y RETROALIMENTACIÓN
+    // =========================================================================
+    const quizData = [
+      {
+        q: "1. ¿Qué botón del ratón debes mantener presionado para orbitar (girar) la cámara alrededor de tu objeto en el Viewport 3D?",
+        options: [
+          "Clic izquierdo",
+          "Clic central (presionar la rueda del ratón)",
+          "Doble clic derecho"
+        ],
+        correct: 1,
+        tip: "Recuerda el Módulo 01: Al presionar la rueda del ratón (Clic Central) y arrastrar, orbitas libremente alrededor de tu escena."
+      },
+      {
+        q: "2. ¿Qué tecla permite alternar rápidamente entre el 'Modo Objeto' y el 'Modo Edición'?",
+        options: [
+          "La tecla Tab",
+          "La barra espaciadora",
+          "La tecla Esc"
+        ],
+        correct: 0,
+        tip: "Revisa el Módulo 02: La tecla Tab es el interruptor principal para entrar a editar vértices, bordes y caras de un objeto."
+      },
+      {
+        q: "3. Si deseas MOVER un objeto seleccionado usando el teclado, ¿qué tecla debes presionar?",
+        options: [
+          "M (Move)",
+          "G (Grab)",
+          "P (Position)"
+        ],
+        correct: 1,
+        tip: "En Blender, mover se llama 'Grab' (agarrar), por eso su atajo es la tecla G (Módulo 03)."
+      },
+      {
+        q: "4. ¿Cuál es el atajo de teclado para ESCALAR (cambiar el tamaño de) un objeto?",
+        options: [
+          "Tecla E",
+          "Tecla R",
+          "Tecla S"
+        ],
+        correct: 2,
+        tip: "Las tres transformaciones básicas son G (Mover), R (Rotar) y S (Escalar / Scale)."
+      },
+      {
+        q: "5. Después de pulsar G, R o S, ¿cómo restringes la transformación únicamente al eje vertical azul?",
+        options: [
+          "Presionando la tecla Z",
+          "Presionando la tecla V",
+          "Presionando la tecla Shift"
+        ],
+        correct: 0,
+        tip: "Los ejes en Blender siguen los colores RGB: X es rojo, Y es verde y Z es el eje vertical azul."
+      },
+      {
+        q: "6. ¿Qué combinación de teclas abre el menú para AGREGAR una nueva malla, luz o cámara a la escena?",
+        options: [
+          "Ctrl + N",
+          "Shift + A",
+          "Alt + M"
+        ],
+        correct: 1,
+        tip: "Módulo 04: Shift + A despliega el menú 'Add' para insertar cubos, esferas, luces y cámaras."
+      },
+      {
+        q: "7. Dentro del Modo Edición, ¿qué herramienta activa la tecla E para sacar nueva geometría desde una cara seleccionada?",
+        options: [
+          "Extruir (Extrude)",
+          "Eliminar (Erase)",
+          "Espejo (Mirror)"
+        ],
+        correct: 0,
+        tip: "Módulo 05: La tecla E activa Extruir (Extrude), esencial para hacer crecer partes de un modelo."
+      },
+      {
+        q: "8. ¿Qué atajo se utiliza en Modo Edición para realizar un corte en bucle (Loop Cut) alrededor de toda una malla?",
+        options: [
+          "Ctrl + C",
+          "Ctrl + R",
+          "Shift + X"
+        ],
+        correct: 1,
+        tip: "Módulo 05: Ctrl + R crea un corte en bucle (Loop Cut) muy útil para añadir subdivisiones limpias."
+      },
+      {
+        q: "9. ¿Cuál de los dos motores de render incluidos en Blender está diseñado para funcionar en tiempo real a gran velocidad?",
+        options: [
+          "Eevee",
+          "Cycles",
+          "Workbench"
+        ],
+        correct: 0,
+        tip: "Módulo 06: Eevee es el motor en tiempo real ultra rápido, mientras que Cycles calcula rebotes de luz fotorrealistas."
+      },
+      {
+        q: "10. ¿Qué tecla de función inicia el renderizado final de la imagen desde la vista de cámara?",
+        options: [
+          "F1",
+          "F5",
+          "F12"
+        ],
+        correct: 2,
+        tip: "Módulo 06: Presionar F12 renderiza la imagen final de tu escena."
+      }
+    ];
+
+    const userAnswers = new Array(quizData.length).fill(null);
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-questions-list');
+      container.innerHTML = '';
+
+      quizData.forEach((item, qIndex) => {
+        const card = document.createElement('div');
+        card.id = `quiz-q-${qIndex}`;
+        card.className = "p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 transition-all";
+
+        const optionsHtml = item.options.map((opt, optIndex) => `
+          <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-blender-orange/60 cursor-pointer transition-all">
+            <input
+              type="radio"
+              name="question-${qIndex}"
+              value="${optIndex}"
+              onchange="selectQuizAnswer(${qIndex}, ${optIndex})"
+              class="w-4 h-4 accent-blender-orange cursor-pointer"
+            />
+            <span class="text-sm text-slate-700 font-medium">${opt}</span>
+          </label>
+        `).join('');
+
+        card.innerHTML = `
+          <p class="font-bold text-slate-900 text-sm sm:text-base">${item.q}</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            ${optionsHtml}
+          </div>
+          <div id="quiz-q-status-${qIndex}" class="hidden text-xs font-semibold pt-1"></div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function selectQuizAnswer(qIndex, optIndex) {
+      userAnswers[qIndex] = optIndex;
+      const answeredCount = userAnswers.filter(v => v !== null).length;
+      document.getElementById('quiz-answered-count').textContent = answeredCount;
+      document.getElementById('quiz-warning').classList.add('hidden');
+    }
+
+    function gradeQuiz() {
+      if (userAnswers.includes(null)) {
+        const warning = document.getElementById('quiz-warning');
+        warning.classList.remove('hidden');
+        warning.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      let score = 0;
+      const missedQuestions = [];
+
+      quizData.forEach((item, idx) => {
+        const card = document.getElementById(`quiz-q-${idx}`);
+        const statusEl = document.getElementById(`quiz-q-status-${idx}`);
+        const isCorrect = userAnswers[idx] === item.correct;
+
+        statusEl.classList.remove('hidden');
+
+        if (isCorrect) {
+          score++;
+          card.className = "p-5 rounded-2xl bg-emerald-50/60 border-2 border-emerald-400 space-y-3 transition-all";
+          statusEl.className = "text-xs font-bold text-emerald-700 pt-1";
+          statusEl.textContent = "✓ ¡Respuesta correcta!";
+        } else {
+          missedQuestions.push({ index: idx + 1, question: item.q, tip: item.tip, correctText: item.options[item.correct] });
+          card.className = "p-5 rounded-2xl bg-rose-50/60 border-2 border-rose-300 space-y-3 transition-all";
+          statusEl.className = "text-xs font-bold text-rose-700 pt-1";
+          statusEl.textContent = `✕ Respuesta correcta: ${item.options[item.correct]}`;
+        }
+      });
+
+      // Mostrar panel de resultados
+      const resultsPanel = document.getElementById('quiz-results-panel');
+      const scoreBadge = document.getElementById('score-badge');
+      const scoreNumber = document.getElementById('score-number');
+      const resultHeading = document.getElementById('result-heading');
+      const resultMessage = document.getElementById('result-message');
+      const tipsContainer = document.getElementById('tips-container');
+
+      scoreNumber.textContent = `${score}/10`;
+      resultsPanel.classList.remove('hidden');
+
+      if (score >= 9) {
+        scoreBadge.className = "w-28 h-28 rounded-full flex flex-col items-center justify-center border-4 border-emerald-500 bg-emerald-50 text-emerald-700 shrink-0";
+        resultHeading.textContent = "🎉 ¡Extraordinario! Dominas las bases de Blender";
+        resultMessage.textContent = "Tienes un excelente manejo de la navegación, los atajos esenciales y el flujo de trabajo en 3D. ¡Ya estás listo para abrir Blender y crear tu primer proyecto!";
+      } else if (score >= 6) {
+        scoreBadge.className = "w-28 h-28 rounded-full flex flex-col items-center justify-center border-4 border-blender-orange bg-orange-50 text-blender-orange shrink-0";
+        resultHeading.textContent = "👏 ¡Muy buen trabajo! Vas por excelente camino";
+        resultMessage.textContent = "Comprendes la mayoría de los conceptos clave de Blender. Revisa los pequeños tips de abajo para afianzar los atajos que se te escaparon.";
+      } else {
+        scoreBadge.className = "w-28 h-28 rounded-full flex flex-col items-center justify-center border-4 border-blender-blue bg-blue-50 text-blender-blue shrink-0";
+        resultHeading.textContent = "💪 ¡Buen comienzo! La práctica hace al maestro";
+        resultMessage.textContent = "Blender tiene muchos atajos nuevos al principio, ¡es totalmente normal! Lee con calma los consejos personalizados abajo y vuelve a intentarlo.";
+      }
+
+      if (missedQuestions.length === 0) {
+        tipsContainer.innerHTML = `
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-medium">
+            🌟 ¡Puntaje perfecto! No fallaste ninguna pregunta. Te recomendamos practicar ahora mismo creando una taza o una casita low-poly usando <kbd class="font-mono font-bold">Tab</kbd>, <kbd class="font-mono font-bold">E</kbd>, <kbd class="font-mono font-bold">S</kbd> y <kbd class="font-mono font-bold">G</kbd>.
+          </div>
+        `;
+      } else {
+        tipsContainer.innerHTML = `
+          <h4 class="font-bold text-slate-900 text-base flex items-center gap-2">
+            <span>💡</span> Tips personalizados para reforzar lo que fallaste:
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${missedQuestions.map(m => `
+              <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-1">
+                <p class="text-xs font-bold text-amber-900">Pregunta ${m.index}:</p>
+                <p class="text-xs text-slate-700 leading-relaxed">${m.tip}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetQuiz() {
+      userAnswers.fill(null);
+      document.getElementById('quiz-answered-count').textContent = '0';
+      document.getElementById('quiz-warning').classList.add('hidden');
+      document.getElementById('quiz-results-panel').classList.add('hidden');
+      renderQuiz();
+    }
+
+    // Inicialización al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAnticipationCards();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>
